@@ -16,11 +16,12 @@ const int cityCount = 40;
 const int popSize = 250;
 
 const uint8_t k = 3; // tournament size
-const float mutationRate = 0.2;
+const float mutationRate = 0.5;
 
 const int stepsPerSec = 30; // 0 for max speed
 const bool drawAll = true; // draw population vs just the best individual
-const bool logStats = false; // log best individual & stagnation
+const bool logStats = true; // log best individual & stagnation
+const float opacity = 0.015f; // opacity of paths
 
 static std::random_device rd;
 static uint64_t seed = (uint64_t(rd()) << 32) + rd();
@@ -120,50 +121,81 @@ void step() {
       }
     }
 
-    // swap mutation
     if (getRandom() < mutationRate) {
-      uint16_t a = 1 + randomPos(cityCount - 1);
-      uint16_t b = 1 + randomPos(cityCount - 1);
-      std::swap(childOrder[a], childOrder[b]);
-    }
+      switch (randomPos(4)) {
+        uint16_t a, b;
 
-    // inversion mutation
-    if (getRandom() < mutationRate) {
-      uint16_t a = 1 + randomPos(cityCount - 1);
-      uint16_t b = 1 + randomPos(cityCount - 1);
+        case 0: {
+            // swap mutation
+            a = 1 + randomPos(cityCount - 1);
+            b = 1 + randomPos(cityCount - 1);
+            std::swap(childOrder[a], childOrder[b]);
+          }
+          break;
 
-      if (b < a) std::swap(a, b);
+        case 1: {
+            // inversion mutation
+            a = 1 + randomPos(cityCount - 1);
+            b = 1 + randomPos(cityCount - 1);
 
-      // std::vector<int> reversedPath;
+            if (b < a) std::swap(a, b);
 
-      // for (int i = b; i >= a; i--) {
-      //   reversedPath.push_back(child.order[i]);
-      // }
+            // std::vector<int> reversedPath;
 
-      // for (int i = a; i <= b; i++) {
-      //   child.order[i] = reversedPath[i - a];
-      // }
+            // for (int i = b; i >= a; i--) {
+            //   reversedPath.push_back(child.order[i]);
+            // }
 
-      std::reverse(childOrder + a, childOrder + b + 1);
-    }
+            // for (int i = a; i <= b; i++) {
+            //   child.order[i] = reversedPath[i - a];
+            // }
 
-    // translocation mutation
-    if (getRandom() < mutationRate) {
-      uint16_t c = 1 + randomPos(cityCount - 1);
-      uint16_t loc = 1 + randomPos(cityCount - 1);
+            std::reverse(childOrder + a, childOrder + b + 1);
+          }
+          break;
 
-      if (loc > c) {
-        std::rotate(
-          childOrder + c,
-          childOrder + c + 1,
-          childOrder + loc + 1
-        );
-      } else if (loc < c) {
-        std::rotate(
-          childOrder + loc,
-          childOrder + c,
-          childOrder + c + 1
-        );
+        case 2: {
+            // translocation mutation
+            uint16_t c = 1 + randomPos(cityCount - 1);
+            uint16_t loc = 1 + randomPos(cityCount - 1);
+
+            if (loc > c) {
+              std::rotate(
+                childOrder + c,
+                childOrder + c + 1,
+                childOrder + loc + 1
+              );
+            } else if (loc < c) {
+              std::rotate(
+                childOrder + loc,
+                childOrder + c,
+                childOrder + c + 1
+              );
+            }
+          }
+          break;
+
+        case 3: {
+            // transversion mutation
+            uint16_t swapPoint = 1 + randomPos(cityCount - 1);
+            uint16_t segment[cityCount];
+
+            // add to segment
+            for (uint16_t i = 0; i < swapPoint; i++) {
+                segment[i] = childOrder[i + 1];
+            }
+
+            // move cities
+            for (uint16_t i = 0; i < cityCount - 1 - swapPoint; i++) {
+              childOrder[i + 1] = childOrder[i + swapPoint + 1];
+            }
+
+            // add segment back
+            for (uint16_t i = 0; i < swapPoint; i++) {
+              childOrder[cityCount - swapPoint + i] = segment[i];
+            }
+          }
+          break;
       }
     }
 
@@ -196,7 +228,7 @@ void render() {
   ClearBackground(BLACK);
 
   static uint16_t start = drawAll ? 0 : popSize - 1;
-  static Color pathColor = drawAll ? Fade(WHITE, 0.015f) : WHITE;
+  static Color pathColor = drawAll ? Fade(WHITE, opacity) : WHITE;
 
   // draw paths
   for (uint16_t i = start; i < popSize; i++) {
@@ -254,10 +286,9 @@ int main() {
     for (uint16_t j = 0; j < cityCount; j++) order[j] = j;
 
     // shuffle order
-    for (uint16_t j = 0; j < cityCount; j++) {
-      uint16_t a = 1 + randomPos(cityCount - 1);
-      uint16_t b = 1 + randomPos(cityCount - 1);
-      std::swap(order[a], order[b]);
+    for (uint16_t j = 1; j < cityCount; j++) {
+      int a = 1 + randomPos(j);
+      std::swap(order[a], order[j]);
     }
 
     population.emplace_back(order);
