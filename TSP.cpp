@@ -27,7 +27,7 @@ static std::random_device rd;
 static uint64_t seed = (uint64_t(rd()) << 32) + rd();
 
 uint64_t xorshift64() {
-  static uint64_t state = seed;
+  static uint64_t state = seed == 0 ? 1 : seed;
   state ^= state << 13;
   state ^= state >> 7;
   state ^= state << 17;
@@ -105,7 +105,7 @@ void step() {
     uint16_t childOrder[cityCount + 1];
     childOrder[cityCount] = 0;
 
-    uint16_t crossoverPoint = 1 + randomPos(cityCount - 1);
+    uint16_t crossoverPoint = 1 + randomPos(cityCount);
 
     for (uint16_t i = 0; i < crossoverPoint; i++) {
       childOrder[i] = parent1->order[i];
@@ -215,8 +215,8 @@ void step() {
   bestDist = lastBest->totalDist;
 
   newPop.push_back(std::move(*lastBest));
-  population = move(newPop);
-  newPop.reserve(popSize);
+  population = std::move(newPop);
+  newPop.clear();
 
   if (changed) {
     stagnation = 0;
@@ -257,7 +257,8 @@ void initDistances() {
     for (uint16_t j = i + 1; j < cityCount; j++) {
       float dx = cities[i].x - cities[j].x;
       float dy = cities[i].y - cities[j].y;
-      float dist = sqrt(dx * dx + dy * dy);
+      // float dist = std::sqrt(dx * dx + dy * dy);
+      float dist = std::hypot(dx, dy);
 
       distances[i][j] = dist;
       distances[j][i] = dist;
