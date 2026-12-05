@@ -9,10 +9,11 @@ Details
 - Generates random cities on the map (most red, one green being the home city)
 - Generates a randomized population of paths visiting every point once
 - Population evolves increasingly shorter paths
+- Global variables may be tuned
 
 Evolution
 
 - Tournament selection
 - One-cut permutation crossover
-- Random index swap mutation + 2opt mutation + translocation mutation, random chance of either
+- Random index swap mutation + 2opt mutation + translocation mutation + transversion mutation, random chance of either
 - Elitism, best route always copied each generation
