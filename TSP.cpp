@@ -176,23 +176,23 @@ void step() {
           break;
 
         case 3: {
-            // transversion mutation
-            uint16_t swapPoint = 1 + randomPos(cityCount - 1);
+            // cyclic shift mutation
+            uint16_t shiftSize = 1 + randomPos(cityCount - 2);
             uint16_t segment[cityCount];
 
-            // add to segment
-            for (uint16_t i = 0; i < swapPoint; i++) {
-                segment[i] = childOrder[i + 1];
+            // load segment
+            for (uint16_t i = 0; i < shiftSize; i++) {
+              segment[i] = childOrder[i + 1];
             }
 
-            // move cities
-            for (uint16_t i = 0; i < cityCount - 1 - swapPoint; i++) {
-              childOrder[i + 1] = childOrder[i + swapPoint + 1];
+            // shift order
+            for (uint16_t i = shiftSize + 1; i < cityCount; i++) {
+              childOrder[i - shiftSize] = childOrder[i];
             }
 
             // add segment back
-            for (uint16_t i = 0; i < swapPoint; i++) {
-              childOrder[cityCount - swapPoint + i] = segment[i];
+            for (uint16_t i = 0; i < shiftSize; i++) {
+              childOrder[cityCount - shiftSize + i] = segment[i];
             }
           }
           break;
