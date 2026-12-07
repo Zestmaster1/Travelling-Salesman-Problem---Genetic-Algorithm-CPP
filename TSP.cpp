@@ -298,14 +298,26 @@ int main() {
   InitWindow(worldWidth, worldHeight, "");
   SetTargetFPS(stepsPerSec);
 
+  uint16_t counter = 0;
+  std::string output;
+
   // sim loop
   while(!WindowShouldClose()) {
     step();
     render();
     
+    // log stats to terminal
     if (logStats) {
-      std::cout << "Best distance: " << bestDist << "\t\t";
-      std::cout << "Stagnation: " << stagnation << "\n";
+      counter++;
+      output += "Best distance: " + std::to_string(bestDist) + "\t";
+      output += "Stagnation: " + std::to_string(stagnation) + "\n";
+
+      if (counter >= 10) {
+        counter = 0;
+
+        std::cout << output;
+        output = "";
+      }
     }
 
     // if (stagnation >= 2500) CloseWindow();
