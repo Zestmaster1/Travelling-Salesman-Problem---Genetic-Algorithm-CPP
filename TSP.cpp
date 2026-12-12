@@ -35,12 +35,12 @@ uint64_t xorshift64() {
 }
 
 float getRandom() {
-  static double maxV = pow(2, 24);
-  return (xorshift64() >> 40) / maxV;
+  static float maxV = static_cast<float>(1ULL << 24);
+  return static_cast<float>(xorshift64() >> 40) / maxV;
 }
 
 int randomPos(int length) {
-  return getRandom() * length;
+  return static_cast<int>(getRandom() * length);
 }
 
 // precomputed distances
@@ -235,9 +235,11 @@ void render() {
     const Path &p = population[i];
 
     for (uint16_t j = 1; j < cityCount + 1; j++) {
-      DrawLineV(
-        { cities[p.order[j]].x, cities[p.order[j]].y },
-        { cities[p.order[j - 1]].x, cities[p.order[j - 1]].y },
+      DrawLine(
+        cities[p.order[j]].x,
+        cities[p.order[j]].y,
+        cities[p.order[j - 1]].x,
+        cities[p.order[j - 1]].y,
         pathColor
       );
     }
@@ -246,7 +248,7 @@ void render() {
   // draw cities
   for (int16_t i = cityCount - 1; i >= 0; i--) {
     Color cityColor = i == 0 ? GREEN : RED;
-    DrawCircleV({ cities[i].x, cities[i].y }, 5, cityColor);
+    DrawCircle(cities[i].x, cities[i].y, 5, cityColor);
   }
 
   EndDrawing();
@@ -257,8 +259,7 @@ void initDistances() {
     for (uint16_t j = i + 1; j < cityCount; j++) {
       float dx = cities[i].x - cities[j].x;
       float dy = cities[i].y - cities[j].y;
-      // float dist = std::sqrt(dx * dx + dy * dy);
-      float dist = std::hypot(dx, dy);
+      float dist = std::sqrt(dx * dx + dy * dy);
 
       distances[i][j] = dist;
       distances[j][i] = dist;
